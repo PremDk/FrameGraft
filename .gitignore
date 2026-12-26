@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.framegraft/
+build/
+dist/
+
+# Optional local benchmark reports (generated media uses temporary directories).
+.benchmark-results/

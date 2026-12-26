@@ -1,0 +1,29 @@
+name: Python and media tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q
+      - name: Smoke installed wheel (one matrix job)
+        if: matrix.python == '3.12'
+        run: |
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/framegraft-dist" .
+          python -m venv "$RUNNER_TEMP/framegraft-wheel-venv"
+          "$RUNNER_TEMP/framegraft-wheel-venv/bin/python" -m pip install "$RUNNER_TEMP"/framegraft-dist/framegraft-*.whl
+          cd "$RUNNER_TEMP"
+          env -u PYTHONPATH "$RUNNER_TEMP/framegraft-wheel-venv/bin/python" "$GITHUB_WORKSPACE/examples/smoke_installed.py"
